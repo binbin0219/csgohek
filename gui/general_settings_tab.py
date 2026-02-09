@@ -14,22 +14,23 @@ from gui.theme import (
     BUTTON_STYLE_PRIMARY, BUTTON_STYLE_DANGER
 )
 
-# --- Constants ---
+# --- 常量 ---
 FEATURE_SETTINGS = [
-    ("Enable Trigger", "checkbox", "Trigger", "Toggle the trigger bot feature"),
-    ("Enable Overlay", "checkbox", "Overlay", "Toggle the ESP overlay feature"),
-    ("Enable Bunnyhop", "checkbox", "Bunnyhop", "Toggle the bunnyhop feature"),
-    ("Enable Noflash", "checkbox", "Noflash", "Toggle the noflash feature")
+    ("启用自动开火", "checkbox", "Trigger", "开启或关闭自动开火功能"),
+    ("启用透视覆盖", "checkbox", "Overlay", "开启或关闭ESP透视显示"),
+    ("启用自动连跳", "checkbox", "Bunnyhop", "开启或关闭自动连跳功能"),
+    ("启用防闪光", "checkbox", "Noflash", "开启或关闭防闪光功能")
 ]
 
 OFFSET_FILES = [
-    ("Offsets File", "offsets.json", "Select offsets.json file", "OffsetsFile"),
-    ("Client DLL File", "client.dll.json", "Select client.dll.json file", "ClientDLLFile"),
-    ("Buttons File", "buttons.json", "Select buttons.json file", "ButtonsFile")
+    ("偏移文件", "offsets.json", "选择 offsets.json 文件", "OffsetsFile"),
+    ("Client DLL 文件", "client.dll.json", "选择 client.dll.json 文件", "ClientDLLFile"),
+    ("按钮文件", "buttons.json", "选择 buttons.json 文件", "ButtonsFile")
 ]
 
+
 def create_section_header(parent, title, subtitle):
-    """Creates a standardized section header."""
+    """创建统一的分区标题"""
     header = ctk.CTkFrame(parent, fg_color="transparent")
     header.pack(fill="x", padx=40, pady=(40, 30))
 
@@ -48,17 +49,15 @@ def create_section_header(parent, title, subtitle):
         text_color=COLOR_TEXT_SECONDARY,
         anchor="e"
     ).pack(side="right")
-    
+
     return header
 
+
 def populate_general_settings(main_window, frame):
-    """
-    Populates the General Settings tab with UI elements for configuring main application features.
-    """
+    """填充常规设置页面"""
     settings = ctk.CTkScrollableFrame(frame, fg_color="transparent")
     settings.pack(fill="both", expand=True, padx=40, pady=40)
-    
-    # Configure faster scroll speed by modifying canvas
+
     settings._parent_canvas.configure(yscrollincrement=5)
 
     title_frame = ctk.CTkFrame(settings, fg_color="transparent")
@@ -66,7 +65,7 @@ def populate_general_settings(main_window, frame):
 
     ctk.CTkLabel(
         title_frame,
-        text="⚙️  General Settings",
+        text="⚙️ 常规设置",
         font=FONT_TITLE,
         text_color=COLOR_TEXT_PRIMARY,
         anchor="w"
@@ -74,7 +73,7 @@ def populate_general_settings(main_window, frame):
 
     ctk.CTkLabel(
         title_frame,
-        text="Configure main application features",
+        text="配置应用主要功能",
         font=FONT_SUBTITLE,
         text_color=COLOR_TEXT_SECONDARY,
         anchor="w"
@@ -84,19 +83,20 @@ def populate_general_settings(main_window, frame):
     create_offsets_section(main_window, settings)
     create_reset_section(main_window, settings)
 
+
 def create_reset_section(main_window, parent):
-    """Create section for resetting all settings to default."""
+    """重置设置区域"""
     section = ctk.CTkFrame(parent, **SECTION_STYLE)
     section.pack(fill="x", pady=(0, 30))
 
-    create_section_header(section, "⚙️  Configuration Management", "Manage configuration files and settings")
+    create_section_header(section, "⚙️ 配置管理", "管理配置文件和应用设置")
 
     button_frame = ctk.CTkFrame(section, fg_color="transparent")
     button_frame.pack(fill="x", padx=40, pady=(0, 40))
 
     ctk.CTkButton(
         button_frame,
-        text="📁  Open Config Directory",
+        text="📁 打开配置目录",
         width=280,
         command=main_window.open_config_directory,
         **BUTTON_STYLE_PRIMARY
@@ -104,18 +104,19 @@ def create_reset_section(main_window, parent):
 
     ctk.CTkButton(
         button_frame,
-        text="🔄  Reset All Settings",
+        text="🔄 重置所有设置",
         width=280,
         command=main_window.reset_to_default_settings,
         **BUTTON_STYLE_DANGER
     ).pack(side="left")
 
+
 def create_features_section(main_window, parent):
-    """Create section for configuring main application features."""
+    """功能开关区域"""
     section = ctk.CTkFrame(parent, **SECTION_STYLE)
     section.pack(fill="x", pady=(0, 30))
 
-    create_section_header(section, "🔧  Feature Configuration", "Enable or disable main application features")
+    create_section_header(section, "🔧 功能设置", "启用或禁用主要功能")
 
     for i, (label, widget, key, desc) in enumerate(FEATURE_SETTINGS):
         create_setting_item(
@@ -128,13 +129,17 @@ def create_features_section(main_window, parent):
             is_last=(i == len(FEATURE_SETTINGS) - 1)
         )
 
+
 def load_dynamic_offset_sources():
-    """Load available offset sources from remote JSON file."""
+    """加载远程偏移源"""
     try:
-        response = requests.get('https://raw.githubusercontent.com/Jesewe/VioletWing/refs/heads/main/src/offsets.json', timeout=10)
+        response = requests.get(
+            'https://raw.githubusercontent.com/Jesewe/VioletWing/refs/heads/main/src/offsets.json',
+            timeout=10
+        )
         response.raise_for_status()
         sources_data = orjson.loads(response.content)
-        
+
         valid_sources = {
             sid: config for sid, config in sources_data.items()
             if all(k in config for k in ["name", "author", "repository", "offsets_url", "client_dll_url", "buttons_url"])
@@ -146,24 +151,23 @@ def load_dynamic_offset_sources():
             "jesewe": {"name": "Jesewe Source", "author": "Jesewe", "repository": "Jesewe/cs2-dumper"}
         }
 
+
 def create_offsets_section(main_window, parent):
-    """Create section for configuring offset source and local file selection."""
+    """偏移配置区域"""
     section = ctk.CTkFrame(parent, **SECTION_STYLE)
     section.pack(fill="x", pady=(0, 30))
 
-    header = create_section_header(section, "📡  Offsets Configuration", "Configure offset source and local files")
+    header = create_section_header(section, "📡 偏移配置", "选择偏移来源或本地文件")
 
     available_sources = load_dynamic_offset_sources()
     source_mapping = {f"{cfg['name']} ({cfg['author']})": sid for sid, cfg in available_sources.items()}
-    source_mapping["Local Files"] = "local"
-    
-    # Store the mapping in main_window for later use in save_settings
+    source_mapping["本地文件"] = "local"
+
     main_window.offset_source_mapping = source_mapping
-    
     dropdown_values = list(source_mapping.keys())
 
     current_source = main_window.triggerbot.config["General"].get("OffsetSource", "a2x")
-    current_display = next((name for name, sid in source_mapping.items() if sid == current_source), "Local Files")
+    current_display = next((name for name, sid in source_mapping.items() if sid == current_source), "本地文件")
 
     main_window.offset_source_var = ctk.StringVar(value=current_display)
     ctk.CTkOptionMenu(
@@ -182,11 +186,12 @@ def create_offsets_section(main_window, parent):
     for label, filename, desc, config_key in OFFSET_FILES:
         create_file_selector(main_window, main_window.local_files_frame, label, filename, desc, config_key)
 
+
 def create_file_selector(main_window, parent, label_text, filename, description, config_key):
-    """Create a file selector for a specific offset file."""
+    """文件选择器"""
     item_frame = ctk.CTkFrame(parent, fg_color="transparent")
-    item_frame.pack(fill="x", padx=0, pady=(0, 10))
-    
+    item_frame.pack(fill="x", pady=(0, 10))
+
     container = ctk.CTkFrame(item_frame, **SETTING_ITEM_STYLE)
     container.pack(fill="x")
 
@@ -196,39 +201,28 @@ def create_file_selector(main_window, parent, label_text, filename, description,
     label_frame = ctk.CTkFrame(content_frame, fg_color="transparent")
     label_frame.pack(side="left", fill="x", expand=True)
 
-    ctk.CTkLabel(
-        label_frame,
-        text=label_text,
-        font=FONT_ITEM_LABEL,
-        text_color=COLOR_TEXT_PRIMARY,
-        anchor="w"
-    ).pack(fill="x", pady=(0, 4))
+    ctk.CTkLabel(label_frame, text=label_text, font=FONT_ITEM_LABEL,
+                 text_color=COLOR_TEXT_PRIMARY, anchor="w").pack(fill="x", pady=(0, 4))
 
-    ctk.CTkLabel(
-        label_frame,
-        text=description,
-        font=FONT_ITEM_DESCRIPTION,
-        text_color=COLOR_TEXT_SECONDARY,
-        anchor="w",
-        wraplength=400
-    ).pack(fill="x")
+    ctk.CTkLabel(label_frame, text=description, font=FONT_ITEM_DESCRIPTION,
+                 text_color=COLOR_TEXT_SECONDARY, anchor="w", wraplength=400).pack(fill="x")
 
     button_frame = ctk.CTkFrame(content_frame, fg_color="transparent")
     button_frame.pack(side="right", padx=(30, 0))
 
     def select_file():
         file_path = filedialog.askopenfilename(
-            filetypes=[("JSON files", "*.json")],
+            filetypes=[("JSON 文件", "*.json")],
             initialdir=Path(ConfigManager.CONFIG_DIRECTORY)
         )
         if file_path:
             main_window.local_file_paths[filename] = file_path
-            file_button.configure(text=f"Selected: {os.path.basename(file_path)}")
+            file_button.configure(text=f"已选择: {os.path.basename(file_path)}")
             main_window.triggerbot.config["General"][config_key] = file_path
             main_window.save_settings(show_message=False)
 
     current_file = main_window.triggerbot.config["General"].get(config_key, "")
-    button_text = f"Selected: {os.path.basename(current_file)}" if current_file and os.path.exists(current_file) else f"Select {filename}"
+    button_text = f"已选择: {os.path.basename(current_file)}" if current_file and os.path.exists(current_file) else f"选择 {filename}"
 
     file_button = ctk.CTkButton(
         button_frame,
@@ -241,63 +235,49 @@ def create_file_selector(main_window, parent, label_text, filename, description,
     )
     file_button.pack()
 
+
 def update_offset_source(main_window, selected_source_id):
-    """Update offset source and show/hide file selection frame."""
-    # Update the config directly
+    """更新偏移来源"""
     main_window.triggerbot.config["General"]["OffsetSource"] = selected_source_id
-    
-    # Save the configuration
     ConfigManager.save_config(main_window.triggerbot.config, log_info=False)
-    
-    # Show restart warning
+
     messagebox.showwarning(
-        "Restart Required", 
-        "Offset source has been changed. Please restart the application for the changes to take effect."
+        "需要重启",
+        "偏移来源已更改，请重新启动应用以使更改生效。"
     )
 
-    # Show/hide local files frame based on selection
     if selected_source_id == "local":
         main_window.local_files_frame.pack(fill="x", padx=40, pady=(0, 40))
     else:
         main_window.local_files_frame.pack_forget()
 
+
 def create_setting_item(parent, label_text, description, widget_type, key, main_window, is_last=False):
-    """Creates a generic setting item with a label, description, and a widget."""
+    """创建设置项"""
     item_frame = ctk.CTkFrame(parent, fg_color="transparent")
     item_frame.pack(fill="x", padx=40, pady=(0, 30 if not is_last else 40))
-    
+
     container = ctk.CTkFrame(item_frame, **SETTING_ITEM_STYLE)
     container.pack(fill="x")
-    
+
     content_frame = ctk.CTkFrame(container, fg_color="transparent")
     content_frame.pack(fill="x", padx=25, pady=25)
-    
+
     label_frame = ctk.CTkFrame(content_frame, fg_color="transparent")
     label_frame.pack(side="left", fill="x", expand=True)
-    
-    ctk.CTkLabel(
-        label_frame,
-        text=label_text,
-        font=FONT_ITEM_LABEL,
-        text_color=COLOR_TEXT_PRIMARY,
-        anchor="w"
-    ).pack(fill="x", pady=(0, 4))
-    
-    ctk.CTkLabel(
-        label_frame,
-        text=description,
-        font=FONT_ITEM_DESCRIPTION,
-        text_color=COLOR_TEXT_SECONDARY,
-        anchor="w",
-        wraplength=400
-    ).pack(fill="x")
-    
+
+    ctk.CTkLabel(label_frame, text=label_text, font=FONT_ITEM_LABEL,
+                 text_color=COLOR_TEXT_PRIMARY, anchor="w").pack(fill="x", pady=(0, 4))
+
+    ctk.CTkLabel(label_frame, text=description, font=FONT_ITEM_DESCRIPTION,
+                 text_color=COLOR_TEXT_SECONDARY, anchor="w", wraplength=400).pack(fill="x")
+
     widget_frame = ctk.CTkFrame(content_frame, fg_color="transparent")
     widget_frame.pack(side="right", padx=(30, 0))
-    
+
     if widget_type == "checkbox":
         var = ctk.BooleanVar(value=main_window.triggerbot.config["General"].get(key, False))
-        
+
         ctk.CTkCheckBox(
             widget_frame,
             text="",
@@ -305,7 +285,5 @@ def create_setting_item(parent, label_text, description, widget_type, key, main_
             command=lambda: main_window.save_settings(show_message=False),
             **CHECKBOX_STYLE
         ).pack()
-        
+
         setattr(main_window, f"{key.lower()}_var", var)
-    else:
-        raise ValueError(f"Unsupported widget type: {widget_type}")

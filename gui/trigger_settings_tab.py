@@ -1,18 +1,21 @@
 import customtkinter as ctk
-from gui.theme import (FONT_TITLE, FONT_SUBTITLE, FONT_SECTION_TITLE, FONT_SECTION_DESCRIPTION,
-                         FONT_ITEM_LABEL, FONT_ITEM_DESCRIPTION, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY,
-                         SECTION_STYLE, SETTING_ITEM_STYLE, CHECKBOX_STYLE, ENTRY_STYLE, COMBOBOX_STYLE)
+from gui.theme import (
+    FONT_TITLE, FONT_SUBTITLE, FONT_SECTION_TITLE, FONT_SECTION_DESCRIPTION,
+    FONT_ITEM_LABEL, FONT_ITEM_DESCRIPTION,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY,
+    SECTION_STYLE, SETTING_ITEM_STYLE, CHECKBOX_STYLE, ENTRY_STYLE, COMBOBOX_STYLE
+)
 
-WEAPON_TYPES = ["Pistols", "Rifles", "Snipers", "SMGs", "Heavy"]
+WEAPON_TYPES = ["手枪", "步枪", "狙击枪", "冲锋枪", "重型武器"]
 
 def populate_trigger_settings(main_window, frame):
-    """Populate the settings frame with configuration options."""
+    """填充 Trigger 设置页面"""
     main_window.trigger_settings_frame = frame
     
     settings = ctk.CTkScrollableFrame(frame, fg_color="transparent")
     settings.pack(fill="both", expand=True, padx=40, pady=40)
     
-    # Configure faster scroll speed by modifying canvas
+    # 加快滚动速度
     settings._parent_canvas.configure(yscrollincrement=5)
     
     create_title_section(settings)
@@ -20,13 +23,13 @@ def populate_trigger_settings(main_window, frame):
     create_timing_settings_section(main_window, settings)
 
 def create_title_section(parent):
-    """Create the title and subtitle for the settings page."""
+    """创建页面标题和副标题"""
     title_frame = ctk.CTkFrame(parent, fg_color="transparent")
     title_frame.pack(fill="x", pady=(0, 40))
     
     ctk.CTkLabel(
         title_frame,
-        text="🔫  Trigger Settings",
+        text="🔫  Trigger 设置",
         font=FONT_TITLE,
         text_color=COLOR_TEXT_PRIMARY,
         anchor="w"
@@ -34,35 +37,34 @@ def create_title_section(parent):
     
     ctk.CTkLabel(
         title_frame,
-        text="Configure your trigger bot preferences",
+        text="配置触发器偏好设置",
         font=FONT_SUBTITLE,
         text_color=COLOR_TEXT_SECONDARY,
         anchor="w"
     ).pack(side="left", padx=(20, 0), pady=(10, 0))
 
 def create_trigger_config_section(main_window, parent):
-    """Create trigger configuration section with general settings."""
+    """创建 Trigger 配置区"""
     section = create_section_frame(parent)
-    create_section_header(section, "🎯  Configuration", "Control how the trigger responds")
+    create_section_header(section, "🎯  基本配置", "控制触发器行为")
     
     settings_list = [
-        ("Trigger Key", "entry", "TriggerKey", "Key to activate trigger (e.g., 'x', 'mouse4')"),
-        ("Toggle Mode", "checkbox", "ToggleMode", "Enable toggle mode instead of hold mode"),
-        ("Attack Teammates", "checkbox", "AttackOnTeammates", "Allow triggering on teammates")
+        ("触发按键", "entry", "TriggerKey", "触发触发器的按键（如 'x' 或 '鼠标4'）"),
+        ("切换模式", "checkbox", "ToggleMode", "启用切换模式而非按住模式"),
+        ("攻击队友", "checkbox", "AttackOnTeammates", "是否允许触发器攻击队友")
     ]
     
     for i, (label, widget_type, key, desc) in enumerate(settings_list):
-        create_setting_item(
-            section, main_window, label, desc, widget_type, key, 
-            is_last=(i == len(settings_list) - 1)
-        )
+        create_setting_item(section, main_window, label, desc, widget_type, key, is_last=(i == len(settings_list) - 1))
 
 def create_timing_settings_section(main_window, parent):
-    """Create timing settings section with weapon-specific delays."""
+    """创建射击延迟配置区（按武器类型区分）"""
     section = create_section_frame(parent)
-    header_frame = create_section_header(section, "⏱️  Timing Settings", "Fine-tune shooting delays per weapon type")
+    header_frame = create_section_header(section, "⏱️  射击延迟", "微调各类武器射击延迟")
 
-    main_window.active_weapon_type = ctk.StringVar(value=main_window.triggerbot.config['Trigger'].get('active_weapon_type', 'Rifles'))
+    main_window.active_weapon_type = ctk.StringVar(
+        value=main_window.triggerbot.config['Trigger'].get('active_weapon_type', '步枪')
+    )
 
     weapon_dropdown = ctk.CTkOptionMenu(
         header_frame,
@@ -74,27 +76,24 @@ def create_timing_settings_section(main_window, parent):
     weapon_dropdown.pack(side="right", padx=(0, 10))
 
     settings_list = [
-        ("Min Shot Delay", "entry", "ShotDelayMin", "Minimum delay before shooting (seconds)"),
-        ("Max Shot Delay", "entry", "ShotDelayMax", "Maximum delay before shooting (seconds)"),
-        ("Post Shot Delay", "entry", "PostShotDelay", "Delay after shooting (seconds)")
+        ("最小射击延迟", "entry", "ShotDelayMin", "最小射击延迟（秒）"),
+        ("最大射击延迟", "entry", "ShotDelayMax", "最大射击延迟（秒）"),
+        ("射击后延迟", "entry", "PostShotDelay", "射击后等待时间（秒）")
     ]
     
     for i, (label, widget_type, key, desc) in enumerate(settings_list):
         create_setting_item(
-            section, main_window, label, desc, widget_type, key, 
+            section, main_window, label, desc, widget_type, key,
             is_last=(i == len(settings_list) - 1), is_weapon_specific=True
         )
     main_window.update_weapon_settings_display()
 
 def create_setting_item(parent, main_window, label_text, description, widget_type, key, is_last=False, is_weapon_specific=False):
-    """Create a standardized setting item."""
+    """创建单个设置项"""
     item_frame = ctk.CTkFrame(parent, fg_color="transparent")
     item_frame.pack(fill="x", padx=40, pady=(0, 30 if not is_last else 40))
     
-    container = ctk.CTkFrame(
-        item_frame,
-        **SETTING_ITEM_STYLE
-    )
+    container = ctk.CTkFrame(item_frame, **SETTING_ITEM_STYLE)
     container.pack(fill="x")
     
     content_frame = ctk.CTkFrame(container, fg_color="transparent")
@@ -104,7 +103,7 @@ def create_setting_item(parent, main_window, label_text, description, widget_typ
     create_widget(content_frame, main_window, widget_type, key, is_weapon_specific)
 
 def create_label_and_description(parent, label_text, description):
-    """Create the label and description part of a setting item."""
+    """创建设置项的标签和描述"""
     label_frame = ctk.CTkFrame(parent, fg_color="transparent")
     label_frame.pack(side="left", fill="x", expand=True)
     
@@ -119,22 +118,12 @@ def create_label_and_description(parent, label_text, description):
     ).pack(fill="x")
 
 def create_widget(parent, main_window, widget_type, key, is_weapon_specific):
-    """Create the input widget for a setting item."""
+    """创建设置项的输入控件"""
     widget_frame = ctk.CTkFrame(parent, fg_color="transparent")
     widget_frame.pack(side="right", padx=(30, 0))
 
     if widget_type == "entry":
-        if key == "TriggerKey":
-            widget = ctk.CTkEntry(
-                widget_frame,
-                justify="center",
-                **ENTRY_STYLE
-            )
-        else:
-            widget = ctk.CTkEntry(
-                widget_frame,
-                **ENTRY_STYLE
-            )
+        widget = ctk.CTkEntry(widget_frame, justify="center", **ENTRY_STYLE)
         widget.bind("<FocusOut>", lambda e: main_window.save_settings())
         widget.bind("<Return>", lambda e: main_window.save_settings())
         
@@ -161,16 +150,13 @@ def create_widget(parent, main_window, widget_type, key, is_weapon_specific):
         widget.pack()
 
 def create_section_frame(parent):
-    """Create a styled section frame."""
-    section = ctk.CTkFrame(
-        parent,
-        **SECTION_STYLE
-    )
+    """创建样式化分区框"""
+    section = ctk.CTkFrame(parent, **SECTION_STYLE)
     section.pack(fill="x", pady=(0, 30))
     return section
 
 def create_section_header(parent, title, subtitle):
-    """Create a header for a settings section."""
+    """创建分区标题"""
     header = ctk.CTkFrame(parent, fg_color="transparent")
     header.pack(fill="x", padx=40, pady=(40, 30))
     

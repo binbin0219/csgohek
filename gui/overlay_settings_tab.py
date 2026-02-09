@@ -1,79 +1,78 @@
 import customtkinter as ctk
 from classes.config_manager import COLOR_CHOICES
 from classes.utility import Utility
-from gui.theme import (CHECKBOX_STYLE, COMBOBOX_STYLE, ENTRY_STYLE, SLIDER_STYLE,
-                        SECTION_STYLE, SETTING_ITEM_STYLE, FONT_TITLE, FONT_SUBTITLE, 
-                        FONT_SECTION_TITLE, FONT_SECTION_DESCRIPTION, FONT_ITEM_LABEL, 
-                        FONT_ITEM_DESCRIPTION, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_BORDER)
+from gui.theme import (
+    CHECKBOX_STYLE, COMBOBOX_STYLE, ENTRY_STYLE, SLIDER_STYLE,
+    SECTION_STYLE, SETTING_ITEM_STYLE,
+    FONT_TITLE, FONT_SUBTITLE, FONT_SECTION_TITLE, FONT_SECTION_DESCRIPTION,
+    FONT_ITEM_LABEL, FONT_ITEM_DESCRIPTION,
+    COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_BORDER
+)
 
 def populate_overlay_settings(main_window, frame):
     """
-    Populates the Overlay Settings tab with UI elements for configuring overlay preferences.
-    All changes are saved in real-time to the configuration.
+    填充 Overlay 设置页
+    所有更改会实时保存到配置中
     """
-    # Create a scrollable container for settings
     main_window.overlay_widgets = {}
     settings = ctk.CTkScrollableFrame(frame, fg_color="transparent")
     settings.pack(fill="both", expand=True, padx=40, pady=40)
-    
-    # Configure faster scroll speed by modifying canvas
+
     settings._parent_canvas.configure(yscrollincrement=5)
-    
+
     create_title_section(settings)
-    
-    # Define all settings in a structured dictionary
+
     settings_data = {
-        "Bounding Box": {
+        "边框": {
             "icon": "📦",
-            "title": "Bounding Box Configuration",
-            "description": "Settings for enemy bounding boxes",
+            "title": "敌人边框配置",
+            "description": "敌人边框显示设置",
             "settings": [
-                ("Enable Bounding Box", "checkbox", "enable_box", "Toggle visibility of enemy bounding boxes"),
-                ("Enable Skeleton ESP", "checkbox", "enable_skeleton", "Toggle visibility of player skeletons"),
-                ("Line Thickness", "slider", "box_line_thickness", "Adjust thickness of bounding box lines (0.5-5.0)"),
-                ("Box Color", "combo", "box_color_hex", "Select color for bounding boxes"),
-                ("Target FPS", "slider", "target_fps", "Adjust target FPS for overlay rendering (60-420)"),
+                ("启用边框", "checkbox", "enable_box", "显示敌人边框"),
+                ("启用骨骼 ESP", "checkbox", "enable_skeleton", "显示玩家骨骼"),
+                ("边框线粗细", "slider", "box_line_thickness", "调整边框线条粗细 (0.5-5.0)"),
+                ("边框颜色", "combo", "box_color_hex", "选择边框颜色"),
+                ("目标帧率", "slider", "target_fps", "调整 Overlay 渲染目标 FPS (60-420)"),
             ],
         },
-        "Snaplines": {
+        "连线": {
             "icon": "📍",
-            "title": "Snaplines Configuration",
-            "description": "Settings for snaplines to enemies",
+            "title": "连线配置",
+            "description": "敌人连线显示设置",
             "settings": [
-                ("Draw Snaplines", "checkbox", "draw_snaplines", "Toggle drawing of snaplines to enemies"),
-                ("Snaplines Color", "combo", "snaplines_color_hex", "Select color for snaplines"),
+                ("绘制连线", "checkbox", "draw_snaplines", "绘制敌人连线"),
+                ("连线颜色", "combo", "snaplines_color_hex", "选择连线颜色"),
             ],
         },
-        "Text": {
+        "文本": {
             "icon": "📝",
-            "title": "Text Configuration",
-            "description": "Settings for text display",
+            "title": "文本显示配置",
+            "description": "文本显示相关设置",
             "settings": [
-                ("Text Color", "combo", "text_color_hex", "Select color for text"),
+                ("文本颜色", "combo", "text_color_hex", "选择文本颜色"),
             ],
         },
-        "Player Info": {
+        "玩家信息": {
             "icon": "👤",
-            "title": "Player Information",
-            "description": "Settings for displaying player details",
+            "title": "玩家信息显示",
+            "description": "玩家信息显示设置",
             "settings": [
-                ("Draw Health Numbers", "checkbox", "draw_health_numbers", "Show health numbers above players"),
-                ("Draw Nicknames", "checkbox", "draw_nicknames", "Display player nicknames"),
-                ("Use Transliteration", "checkbox", "use_transliteration", "Transliterate non-Latin characters"),
+                ("显示血量数字", "checkbox", "draw_health_numbers", "在玩家上方显示血量数字"),
+                ("显示昵称", "checkbox", "draw_nicknames", "显示玩家昵称"),
+                ("使用音译", "checkbox", "use_transliteration", "将非拉丁字符音译"),
             ],
         },
-        "Team": {
+        "队伍": {
             "icon": "👥",
-            "title": "Team Configuration",
-            "description": "Settings for teammate display",
+            "title": "队伍显示配置",
+            "description": "队友显示设置",
             "settings": [
-                ("Draw Teammates", "checkbox", "draw_teammates", "Show teammates on the overlay"),
-                ("Teammate Color", "combo", "teammate_color_hex", "Select color for teammates"),
+                ("显示队友", "checkbox", "draw_teammates", "在 Overlay 上显示队友"),
+                ("队友颜色", "combo", "teammate_color_hex", "选择队友颜色"),
             ],
         },
     }
 
-    # Create sections for different overlay settings
     for section_name, section_data in settings_data.items():
         create_settings_section(
             main_window,
@@ -83,23 +82,23 @@ def populate_overlay_settings(main_window, frame):
             section_data["settings"],
         )
 
-def create_title_section(parent):
-    """Create the title and subtitle for the settings page."""
 
+def create_title_section(parent):
+    """创建 Overlay 页面的标题和副标题"""
     title_frame = ctk.CTkFrame(parent, fg_color="transparent")
     title_frame.pack(fill="x", pady=(0, 40))
-    
+
     ctk.CTkLabel(
         title_frame,
-        text="🌍  Overlay Settings",
+        text="🌍  Overlay 设置",
         font=FONT_TITLE,
         text_color=COLOR_TEXT_PRIMARY,
         anchor="w",
     ).pack(side="left")
-    
+
     ctk.CTkLabel(
         title_frame,
-        text="Configure your ESP overlay preferences",
+        text="配置 ESP Overlay 偏好",
         font=FONT_SUBTITLE,
         text_color=COLOR_TEXT_SECONDARY,
         anchor="w",
@@ -107,7 +106,7 @@ def create_title_section(parent):
 
 
 def create_settings_section(main_window, parent, title, description, settings_list):
-    """Creates a settings section with a title, description, and a list of settings."""
+    """创建 Overlay 分区"""
     section = ctk.CTkFrame(parent, **SECTION_STYLE)
     section.pack(fill="x", pady=(0, 30))
 
@@ -141,8 +140,9 @@ def create_settings_section(main_window, parent, title, description, settings_li
             is_last=(i == len(settings_list) - 1),
         )
 
+
 def create_setting_item(parent, label_text, description, widget_type, key, main_window, is_last=False):
-    """Creates a single setting item with a label, description, and the appropriate widget."""
+    """创建单个设置项"""
     item_frame = ctk.CTkFrame(parent, fg_color="transparent")
     item_frame.pack(fill="x", padx=40, pady=(0, 30 if not is_last else 40))
 
@@ -188,7 +188,6 @@ def create_setting_item(parent, label_text, description, widget_type, key, main_
 
 
 def _create_checkbox(parent, key, main_window):
-    """Creates a checkbox widget and its associated variable."""
     var = ctk.BooleanVar(value=main_window.overlay.config["Overlay"][key])
     widget = ctk.CTkCheckBox(
         parent,
@@ -202,7 +201,6 @@ def _create_checkbox(parent, key, main_window):
 
 
 def _create_entry(parent, key, main_window):
-    """Creates an entry widget."""
     widget = ctk.CTkEntry(parent, justify="center", **ENTRY_STYLE)
     widget.insert(0, str(main_window.overlay.config["Overlay"][key]))
     widget.bind("<FocusOut>", lambda e: main_window.save_settings(show_message=False))
@@ -212,7 +210,6 @@ def _create_entry(parent, key, main_window):
 
 
 def _create_slider(parent, key, main_window):
-    """Creates a slider widget with a value display."""
     slider_container = ctk.CTkFrame(parent, fg_color="transparent")
     slider_container.pack()
 
@@ -251,7 +248,6 @@ def _create_slider(parent, key, main_window):
 
 
 def _create_combobox(parent, key, main_window):
-    """Creates a combobox widget."""
     widget = ctk.CTkComboBox(
         parent,
         values=list(COLOR_CHOICES.keys()),
@@ -268,14 +264,13 @@ def _create_combobox(parent, key, main_window):
 
 
 def update_slider_value(event, key, main_window):
-    """Update the slider value label and save settings."""
+    """更新 Slider 值和保存设置"""
     slider_info = main_window.overlay_widgets.get(key, {})
     if "widget" in slider_info and "value_label" in slider_info:
         value = event
         format_spec = ".0f" if key == "target_fps" else ".1f"
         slider_info["value_label"].configure(text=f"{value:{format_spec}}")
-        
-        # Manually update the config for the slider before saving
+
         if main_window.overlay.config["Overlay"][key] != value:
             main_window.overlay.config["Overlay"][key] = value
             main_window.save_settings(show_message=False)
