@@ -918,8 +918,8 @@ class MainWindow:
         """Starts a timer to periodically update the log display in the GUI."""
         def read_log_file():
             try:
-                if hasattr(self, 'log_text') and os.path.exists(Logger.LOG_FILE):
-                    with open(Logger.LOG_FILE, 'r', encoding='utf-8') as f:
+                if hasattr(self, 'log_text') and os.path.exists(Logger.LOG_FILE()):
+                    with open(Logger.LOG_FILE(), 'r', encoding='utf-8') as f:
                         # Read the entire file content
                         log_content = f.read()
                     
